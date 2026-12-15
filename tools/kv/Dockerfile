@@ -1,4 +1,4 @@
-FROM oven/bun:1
+FROM oven/bun:1-alpine
 WORKDIR /app
 
 COPY package.json bun.lock* ./
@@ -13,5 +13,5 @@ ENV PORT=3000
 CMD ["bun", "run", "src/index.ts"]
 
 # executa app sem privilegio (DS-0002)
-RUN groupadd -g 10001 app && useradd -u 10001 -m -g app -s /bin/sh app
+RUN addgroup -g 10001 app && adduser -u 10001 -D -G app -s /bin/sh app
 USER app
