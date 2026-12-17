@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 keywords = ["photos", "exif", "organize", "dedupe", "cli"]
-dependencies = ["typer>=0.27.3"]
+dependencies = ["typer>=0.29.3"]
 
 [project.optional-dependencies]
 exif = ["pillow>=13.0.0"]
@@ -15,7 +15,7 @@ exif = ["pillow>=13.0.0"]
 snapsort = "snapsort.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=9.2.0", "ruff>=0.17.3"]
+dev = ["pytest>=9.2.0", "ruff>=0.17.7"]
 
 [build-system]
 requires = ["hatchling"]
