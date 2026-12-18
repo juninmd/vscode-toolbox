@@ -40,7 +40,7 @@ function buildJsonTree(value, key) {
     const open = t === "array" ? "[" : "{";
     const close = t === "array" ? "]" : "}";
     if (entries.length === 0) return `<div class="jp-row">${keyHtml}${open}${close}</div>`;
-    const children = entries.map(([k, v]) => buildJsonTree(v, t === "array" ? undefined : k)).join("");
+    const children = entries.map(([k, v]) => buildJsonTree(v, String(k))).join("");
     return (
       `<details class="jp-node" open><summary>${keyHtml}${open} ` +
       `<span class="jp-count">${entries.length}</span></summary>` +

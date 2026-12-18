@@ -49,6 +49,14 @@ test("list skips expired and reports bytes", async () => {
   expect(keys[0].bytes).toBeGreaterThan(0);
 });
 
+test("count skips expired keys without serializing values", async () => {
+  const s = new KVStore(false);
+  await s.set("live", { a: 1 });
+  await s.set("dead", "x", 1);
+  expect(s.count()).toBe(2);
+  expect(s.count(Date.now() + 2000)).toBe(1);
+});
+
 test("incr keeps the TTL of an expiring counter", async () => {
   const s = new KVStore(false);
   await s.set("rate", 1, 1);

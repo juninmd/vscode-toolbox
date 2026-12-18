@@ -43,6 +43,12 @@ test("nested structures recurse", () => {
   expect(html).toContain('class="jp-num">2');
 });
 
+test("array entries render their index", () => {
+  const html = buildJsonTree(["first", { ok: true }]);
+  expect(html).toContain('class="jp-key">0</span>: <span class="jp-str">"first"');
+  expect(html).toContain('class="jp-key">1</span>: {');
+});
+
 test("XSS in values is escaped, not executed", () => {
   const html = buildJsonTree({ evil: "<script>alert(1)</script>" });
   expect(html).not.toContain("<script>alert");

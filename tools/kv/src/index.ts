@@ -18,7 +18,7 @@ function authed(header: string | undefined): boolean {
 const app = new Hono();
 
 app.get("/", (c) => c.html(dashboardHtml));
-app.get("/health", (c) => c.json({ ok: true, keys: store.list().length }));
+app.get("/health", (c) => c.json({ ok: true, keys: store.count() }));
 
 // Everything under /api requires the bearer token.
 app.use("/api/*", async (c, next) => {
