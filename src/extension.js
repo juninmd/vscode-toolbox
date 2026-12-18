@@ -6,6 +6,7 @@ const {
   sortLines, sortLinesInsensitive, sortLinesNatural, sortLinesDescending, uniqueLines, reverseLines, shuffleLines,
   toCamel, toPascal, toSnake, toKebab, toConstant, toTitle, toDot,
 } = require('./transforms');
+const { buildMinesweepHtml } = require('./webview');
 
 /**
  * @param {vscode.ExtensionContext} context
@@ -146,15 +147,21 @@ function activate(context) {
   // 6. Minesweeper Webview
   context.subscriptions.push(
     vscode.commands.registerCommand('toolbox.minesweep.play', () => {
+      const gameDir = path.join(context.extensionPath, 'tools', 'minesweep');
       const panel = vscode.window.createWebviewPanel(
         'minesweep',
         'Minesweeper 💣',
         vscode.ViewColumn.One,
-        { enableScripts: true }
+        { enableScripts: true, localResourceRoots: [vscode.Uri.file(gameDir)] }
       );
-      const gameHtmlPath = path.join(context.extensionPath, 'tools', 'minesweep', 'index.html');
+      const gameHtmlPath = path.join(gameDir, 'index.html');
       if (fs.existsSync(gameHtmlPath)) {
-        panel.webview.html = fs.readFileSync(gameHtmlPath, 'utf8');
+        const scriptUri = panel.webview.asWebviewUri(vscode.Uri.file(path.join(gameDir, 'game.js'))).toString();
+        panel.webview.html = buildMinesweepHtml(
+          fs.readFileSync(gameHtmlPath, 'utf8'),
+          scriptUri,
+          panel.webview.cspSource
+        );
       } else {
         panel.webview.html = '<h2>Minesweeper Game</h2>';
       }

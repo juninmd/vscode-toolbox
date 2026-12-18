@@ -17,6 +17,12 @@ test("verify is case-insensitive and length-guarded", () => {
   expect(verify("", "")).toBe(false);
 });
 
+test("verify rejects non-hex and multi-byte input without throwing", () => {
+  const d = hashString("md5", "abc");
+  expect(verify(d, "é".repeat(d.length))).toBe(false);
+  expect(verify("z".repeat(d.length), "z".repeat(d.length))).toBe(false);
+});
+
 test("isAlgo guards input", () => {
   expect(isAlgo("sha256")).toBe(true);
   expect(isAlgo("sha3")).toBe(false);

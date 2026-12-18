@@ -1,21 +1,35 @@
 // Pure text transforms behind the Toolbox commands: no vscode dependency, so `node --test` covers them.
 
-const lines = (text) => text.split(/\r?\n/);
+// Keep the document's line ending and final newline out of the sorted content.
+function splitLines(text) {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const trailingNewline = lines.length > 1 && lines[lines.length - 1] === '';
+  if (trailingNewline) lines.pop();
+  return { lines, eol, trailingNewline };
+}
 
-const sortLines = (text) => lines(text).sort((a, b) => a.localeCompare(b)).join('\n');
-const sortLinesInsensitive = (text) => lines(text).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).join('\n');
-const sortLinesNatural = (text) => lines(text).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })).join('\n');
-const sortLinesDescending = (text) => lines(text).sort((a, b) => b.localeCompare(a)).join('\n');
-const uniqueLines = (text) => Array.from(new Set(lines(text))).join('\n');
-const reverseLines = (text) => lines(text).reverse().join('\n');
+const joinLines = (lines, eol, trailingNewline) => lines.join(eol) + (trailingNewline ? eol : '');
+const transformLines = (text, fn) => {
+  const { lines, eol, trailingNewline } = splitLines(text);
+  return joinLines(fn(lines), eol, trailingNewline);
+};
+
+const sortLines = (text) => transformLines(text, (l) => l.sort((a, b) => a.localeCompare(b)));
+const sortLinesInsensitive = (text) => transformLines(text, (l) => l.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+const sortLinesNatural = (text) => transformLines(text, (l) => l.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })));
+const sortLinesDescending = (text) => transformLines(text, (l) => l.sort((a, b) => b.localeCompare(a)));
+const uniqueLines = (text) => transformLines(text, (l) => Array.from(new Set(l)));
+const reverseLines = (text) => transformLines(text, (l) => l.reverse());
 
 function shuffleLines(text, random = Math.random) {
-  const arr = lines(text);
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr.join('\n');
+  return transformLines(text, (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  });
 }
 
 // Letters and digits of any script: "ação_do_usuário" must not lose its accents.

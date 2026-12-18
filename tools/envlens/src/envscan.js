@@ -17,11 +17,23 @@ function parseEnvKeys(text) {
     const value = body.slice(eq + 1).trim();
     const quote = value[0];
     // An unclosed quote opens a multiline value: skip lines until it closes.
-    if ((quote === '"' || quote === "'") && !value.includes(quote, 1)) {
-      while (++i < lines.length && !lines[i].includes(quote));
+    if ((quote === '"' || quote === "'") && !closesQuote(value, quote, 1)) {
+      while (++i < lines.length && !closesQuote(lines[i], quote, 0));
     }
   }
   return keys;
+}
+
+/** Whether `text` closes `quote`, ignoring escaped quotes inside double quotes. */
+function closesQuote(text, quote, start) {
+  for (let i = start; i < text.length; i++) {
+    if (quote === '"' && text[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (text[i] === quote) return true;
+  }
+  return false;
 }
 
 const PATTERNS = [

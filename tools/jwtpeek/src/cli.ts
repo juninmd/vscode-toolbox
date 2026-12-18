@@ -37,6 +37,13 @@ async function main(argv: string[]): Promise<number> {
   }
   const jsonOut = argv.includes("--json");
   const vIdx = argv.indexOf("--verify");
+  if (vIdx > -1) {
+    const value = argv[vIdx + 1];
+    if (value === undefined || value === "--json" || value === "-h" || value === "--help") {
+      console.error(C.red("error: --verify requires a secret"));
+      return 2;
+    }
+  }
   const secret = vIdx > -1 ? argv[vIdx + 1] : undefined;
 
   const positional = argv.filter((a, i) => !a.startsWith("-") && (vIdx < 0 || i !== vIdx + 1));
@@ -73,8 +80,8 @@ async function main(argv: string[]): Promise<number> {
     "no-exp": C.dim("no exp claim"),
   }[exp.state];
   console.log(`  status : ${label}`);
-  if (exp.exp) console.log(`  exp    : ${fmtTime(exp.exp)}`);
-  if (exp.nbf) console.log(`  nbf    : ${fmtTime(exp.nbf)}`);
+  if (exp.exp !== undefined) console.log(`  exp    : ${fmtTime(exp.exp)}`);
+  if (exp.nbf !== undefined) console.log(`  nbf    : ${fmtTime(exp.nbf)}`);
 
   if (secret !== undefined) {
     const ok = verifyHs(token, secret);

@@ -12,6 +12,14 @@ test("splitWords handles every input style", () => {
   expect(splitWords("getURLFromID")).toEqual(["get", "url", "from", "id"]);
 });
 
+test("splitWords handles accented letters and non-word separators", () => {
+  expect(splitWords("caféÉclair")).toEqual(["café", "éclair"]);
+  expect(splitWords("açãoDoUsuário")).toEqual(["ação", "do", "usuário"]);
+  expect(splitWords("über_uns")).toEqual(["über", "uns"]);
+  expect(convert("caféÉclair", "snake")).toBe("café_éclair");
+  expect(convert("foo:bar", "kebab")).toBe("foo-bar");
+});
+
 test("convert to each target", () => {
   expect(convert("hello world", "camel")).toBe("helloWorld");
   expect(convert("hello world", "pascal")).toBe("HelloWorld");
