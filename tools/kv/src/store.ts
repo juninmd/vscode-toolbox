@@ -78,6 +78,12 @@ export class KVStore {
     return next;
   }
 
+  count(now = Date.now()): number {
+    let n = 0;
+    for (const key of this.map.keys()) if (this.live(key, now)) n++;
+    return n;
+  }
+
   list(now = Date.now()): Array<{ key: string; updatedAt: number; expiresAt: number | null; bytes: number }> {
     const out = [];
     for (const [key] of this.map) {

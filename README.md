@@ -1,10 +1,17 @@
+<div align="center">
+
+<img src="docs/readme/hero.png" alt="Banner ilustrativo do Developer Toolbox (mockup com dados fictícios)" width="100%">
+
 # Developer Toolbox
 
-<p align="center">
-  <img src="docs/readme/hero.png" alt="Banner ilustrativo do Developer Toolbox (mockup com dados fictícios)" width="100%">
-</p>
+**Kit de micro-ferramentas para VS Code, sem sair do editor.**<br/>
+Ordenar linhas, converter casing, decodificar JWT, calcular hash, converter cor e jogar campo minado pelo menu de contexto ou pela paleta.
 
-Kit de micro-ferramentas para VS Code: ordenar e deduplicar linhas, converter casing, decodificar JWT, calcular hashes, converter cores e até um campo minado — pelo menu de contexto ou pela paleta de comandos, sem sair do editor.
+[![CI](https://img.shields.io/github/actions/workflow/status/juninmd/vscode-toolbox/ci.yml?branch=master&style=for-the-badge&label=CI)](https://github.com/juninmd/vscode-toolbox/actions/workflows/ci.yml)
+[![Validate](https://img.shields.io/github/actions/workflow/status/juninmd/vscode-toolbox/validate.yml?branch=master&style=for-the-badge&label=Validate)](https://github.com/juninmd/vscode-toolbox/actions/workflows/validate.yml)
+[![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.80-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](#instalação)
+
+</div>
 
 O repositório reúne 14 ferramentas. A extensão unificada (`package.json` + `src/extension.js`) integra **6 delas como 18 comandos**; as outras 8 vivem em `tools/` como CLI, biblioteca, extensão ou serviço, com README e testes próprios.
 
@@ -125,15 +132,30 @@ As oito ferramentas fora da extensão não são carregadas pelo `src/extension.j
 vscode-toolbox/
 ├── package.json          # publisher, comandos, menus e metadados
 ├── src/
-│   └── extension.js      # implementação dos 18 comandos e do painel do jogo
-└── tools/
-    ├── sortlines/        # uma pasta por ferramenta, com README e testes
-    ├── casewrench/
-    ├── ...
-    └── whenkit/
+│   ├── extension.js      # ativação, 18 comandos e painel do jogo
+│   └── transforms.js     # transformações puras de linhas e casing (testáveis)
+├── test/
+│   └── transforms.test.js
+├── tools/
+│   ├── minesweep/        # HTML/JS do jogo carregado no Webview
+│   ├── sortlines/        # uma pasta por ferramenta, com README e testes
+│   ├── casewrench/
+│   ├── ...
+│   └── whenkit/
+├── docs/readme/          # imagens ilustrativas deste README
+└── .github/workflows/    # ci.yml (sintaxe + testes da raiz) e validate.yml
 ```
 
-A extensão é JavaScript puro, ativada em `onStartupFinished`. Os comandos de linha e de casing leem a seleção do editor ativo e a substituem por `editor.edit`, percorrendo cada seleção (o que atende múltiplos cursores). O hash usa a seleção apenas como entrada e copia o digest; a cor substitui o HEX por `rgb()`; o JWT abre um documento novo com o resultado; o campo minado cria um `WebviewPanel` e carrega o HTML de `tools/minesweep`.
+```mermaid
+flowchart TD
+  Input["Seleção ou arquivo ativo"] --> Ext["src/extension.js"]
+  Palette["Command Palette / menu de contexto"] --> Ext
+  Ext -->|"linhas e casing"| Transforms["src/transforms.js"]
+  Ext -->|"JWT, hash, cor"| API["VS Code API: documento, quick pick, clipboard"]
+  Ext -->|"campo minado"| Webview["WebviewPanel + tools/minesweep/index.html"]
+```
+
+A extensão é JavaScript puro, ativada em `onStartupFinished`. Os comandos de linha e de casing leem a seleção do editor ativo e substituem o texto por `editor.edit`, percorrendo cada seleção (o que atende múltiplos cursores); as transformações puras ficam em `src/transforms.js` e são cobertas por `node --test`. O hash usa a seleção apenas como entrada e copia o digest; a cor substitui o HEX por `rgb()`; o JWT abre um documento novo com o resultado; o campo minado cria um `WebviewPanel` e carrega o HTML de `tools/minesweep`.
 
 O `package.json` da raiz é o único manifesto que o VS Code lê. Os `package.json` dentro de `tools/` pertencem às versões originais e não são instalados pela extensão unificada.
 
@@ -168,18 +190,27 @@ npx @vscode/vsce package
 code --install-extension vscode-toolbox-1.0.0.vsix --force
 ```
 
-Testes da extensão unificada e das ferramentas (cada pasta tem o seu runner):
+Testes e builds de todas as ferramentas (cada pasta tem o seu runner):
 
 ```bash
-npm test
-(cd tools/sortlines && bun test)
-(cd tools/casewrench && bun test)
-(cd tools/envdiff && bun test)
-(cd tools/csvpeek && uv sync --group dev && uv run pytest -q)
-(cd tools/snapsort && uv sync --group dev && uv run pytest -q)
+npm test                                                        # raiz: node --test "test/*.test.js"
+(cd tools/casewrench && bun test)                               # extensão casewrench
+(cd tools/colormate && bun test)                                # extensão colormate
+(cd tools/envdiff && bun install && bun test && bun run build)  # CLI envdiff
+(cd tools/envlens && node --test)                               # extensão envlens
+(cd tools/hashcheck && bun install && bun test && bun run build) # CLI hashcheck
+(cd tools/jsonpeek && bun test)                                 # extensão Chrome jsonpeek
+(cd tools/jwtpeek && bun install && bun test && bun run build)  # CLI jwtpeek
+(cd tools/kv && bun install && bun test)                        # serviço kv
+(cd tools/minesweep && bun test)                                # jogo minesweep
+(cd tools/sortlines && bun test)                                # extensão sortlines
+(cd tools/todo-lens && bun test)                                # extensão todo-lens
+(cd tools/whenkit && bun install && bun test && bun run build)  # biblioteca whenkit
+(cd tools/csvpeek && uv sync --group dev && uv run ruff check . && uv run pytest -q)  # CLI Python csvpeek
+(cd tools/snapsort && uv sync --group dev && uv run ruff check . && uv run pytest -q) # CLI Python snapsort
 ```
 
-Consulte o README de cada ferramenta para os comandos exatos de build — por exemplo, `jwtpeek`, `hashcheck` e `whenkit` usam `bun run build` com `tsdown`, e `csvpeek`/`snapsort` usam `uv`.
+Consulte o README de cada ferramenta para detalhes — por exemplo, `jwtpeek`, `hashcheck`, `envdiff` e `whenkit` usam `bun run build` com `tsdown`, e `csvpeek`/`snapsort` usam `uv`.
 
 ## Licença
 
