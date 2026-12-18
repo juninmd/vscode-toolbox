@@ -25,8 +25,16 @@ test('sorting variants', () => {
 });
 
 test('line utilities handle CRLF, duplicates and order', () => {
-  assert.equal(t.uniqueLines('a\r\nb\r\na'), 'a\nb');
+  assert.equal(t.uniqueLines('a\r\nb\r\na'), 'a\r\nb');
   assert.equal(t.reverseLines('1\n2\n3'), '3\n2\n1');
+});
+
+test('line utilities keep the final newline and EOL out of the sorted content', () => {
+  assert.equal(t.sortLines('b\na\n'), 'a\nb\n');
+  assert.equal(t.reverseLines('a\nb\n'), 'b\na\n');
+  assert.equal(t.sortLines('b\r\na\r\n'), 'a\r\nb\r\n');
+  assert.equal(t.uniqueLines('a\nb\na\n'), 'a\nb\n');
+  assert.equal(t.shuffleLines('a\nb\n', () => 0), 'b\na\n');
 });
 
 test('shuffle keeps every line exactly once', () => {

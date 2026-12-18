@@ -48,6 +48,11 @@ test("parseEnvKeys accepts export followed by tab or several spaces", () => {
   assert.deepEqual([...parseEnvKeys("export\tFOO=1\nexport   BAR=2")].sort(), ["BAR", "FOO"]);
 });
 
+test("parseEnvKeys ignores escaped quotes when deciding whether a value continues", () => {
+  const keys = parseEnvKeys('CERT="a\\"b\nINNER=1\nEND"\nREAL=2');
+  assert.deepEqual([...keys].sort(), ["CERT", "REAL"]);
+});
+
 test("parseEnvKeys handles CRLF, BOM, spaces around = and inline comments", () => {
   const keys = parseEnvKeys("﻿A=1\r\nB = 2\r\nC=3 # note\r\n");
   assert.deepEqual([...keys].sort(), ["A", "B", "C"]);

@@ -3,9 +3,9 @@
 /** Split any identifier/phrase into lowercase word tokens. */
 function splitWords(s) {
   return String(s)
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2") // camelCase boundary
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2") // HTTPServer -> HTTP Server
-    .replace(/[_\-.\s/]+/g, " ") // separators
+    .replace(/(\p{Ll}|\p{Nd})(\p{Lu})/gu, "$1 $2") // camelCase boundary (any script)
+    .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, "$1 $2") // HTTPServer -> HTTP Server
+    .replace(/[^\p{L}\p{N}]+/gu, " ") // any separator
     .trim()
     .toLowerCase()
     .split(/\s+/)

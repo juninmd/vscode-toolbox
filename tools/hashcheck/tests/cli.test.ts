@@ -27,6 +27,13 @@ test("positional text equal to an option value is still hashed", () => {
   expect(run("-c", "hello", "hello").code).toBe(1); // compared, not "give <text>"
 });
 
+test("-c with non-ASCII input reports MISMATCH instead of crashing", () => {
+  const r = run("abc", "-c", "é".repeat(64));
+  expect(r.code).toBe(1);
+  expect(r.out).toContain("MISMATCH");
+  expect(r.err).not.toContain("RangeError");
+});
+
 test("-f --all hashes a file with every algo (single read) and matches the text digests", () => {
   const path = `${require("node:os").tmpdir()}/hashcheck-${process.pid}.txt`;
   require("node:fs").writeFileSync(path, "abc");

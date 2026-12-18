@@ -16,6 +16,7 @@ export function hashString(algo: Algo, text: string): string {
 export function verify(actual: string, expected: string): boolean {
   const a = actual.trim().toLowerCase();
   const b = expected.trim().toLowerCase();
+  if (!/^[0-9a-f]+$/i.test(a) || !/^[0-9a-f]+$/i.test(b)) return false;
   if (a.length !== b.length || a.length === 0) return false;
   return timingSafeEqual(Buffer.from(a), Buffer.from(b));
 }
