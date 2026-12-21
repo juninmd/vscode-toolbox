@@ -143,7 +143,7 @@ vscode-toolbox/
 │   ├── ...
 │   └── whenkit/
 ├── docs/readme/          # imagens ilustrativas deste README
-└── .github/workflows/    # ci.yml (sintaxe + testes da raiz) e validate.yml
+└── .github/workflows/    # ci.yml, validate.yml, security-scan.yml, sast.yml e comments-scan.yml
 ```
 
 ```mermaid
