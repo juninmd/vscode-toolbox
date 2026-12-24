@@ -34,7 +34,8 @@ function shuffleLines(text, random = Math.random) {
 
 // Letters and digits of any script: "ação_do_usuário" must not lose its accents.
 function words(str) {
-  return str.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+  return str.replace(/(\p{Ll}|\p{Nd})(\p{Lu})/gu, '$1 $2')
+            .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1 $2') // HTTPServer -> HTTP Server
             .replace(/[^\p{L}\p{N}]+/gu, ' ')
             .trim()
             .split(/\s+/)
@@ -43,13 +44,20 @@ function words(str) {
 
 const capitalize = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
 
-const toCamel = (t) => words(t).map((w, i) => (i === 0 ? w.toLowerCase() : capitalize(w))).join('');
-const toPascal = (t) => words(t).map(capitalize).join('');
-const toSnake = (t) => words(t).map((w) => w.toLowerCase()).join('_');
-const toKebab = (t) => words(t).map((w) => w.toLowerCase()).join('-');
-const toConstant = (t) => words(t).map((w) => w.toUpperCase()).join('_');
-const toTitle = (t) => words(t).map(capitalize).join(' ');
-const toDot = (t) => words(t).map((w) => w.toLowerCase()).join('.');
+// Each line is its own name: joining across line breaks would fold a list, or a whole file, into one word.
+// Indentation stays, and so does a line with nothing to convert (blank, "---").
+const eachLine = (join) => (text) => text.split(/(\r?\n)/).map((line) => {
+  const found = words(line);
+  return found.length ? line.match(/^\s*/)[0] + join(found) + line.match(/\s*$/)[0] : line;
+}).join('');
+
+const toCamel = eachLine((w) => w.map((x, i) => (i === 0 ? x.toLowerCase() : capitalize(x))).join(''));
+const toPascal = eachLine((w) => w.map(capitalize).join(''));
+const toSnake = eachLine((w) => w.join('_').toLowerCase());
+const toKebab = eachLine((w) => w.join('-').toLowerCase());
+const toConstant = eachLine((w) => w.join('_').toUpperCase());
+const toTitle = eachLine((w) => w.map(capitalize).join(' '));
+const toDot = eachLine((w) => w.join('.').toLowerCase());
 
 module.exports = {
   sortLines, sortLinesInsensitive, sortLinesNatural, sortLinesDescending, uniqueLines, reverseLines, shuffleLines,

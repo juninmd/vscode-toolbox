@@ -36,6 +36,19 @@ function activate(context) {
     });
   }
 
+  // With no selection, a case command converts the word under each cursor, like the built-in "Transform to Uppercase".
+  function convertCase(transformFn) {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) return;
+    const ranges = new Map();
+    for (const sel of editor.selections) {
+      const range = sel.isEmpty ? editor.document.getWordRangeAtPosition(sel.active) : sel;
+      // Two cursors in one word share its range, and VS Code refuses overlapping edits.
+      if (range) ranges.set(`${editor.document.offsetAt(range.start)}:${editor.document.offsetAt(range.end)}`, range);
+    }
+    editor.edit(editBuilder => ranges.forEach(range => editBuilder.replace(range, transformFn(editor.document.getText(range)))));
+  }
+
   // 1. Sortlines
   const sortlines = {
     sort: () => replaceSelection(sortLines),
@@ -59,13 +72,13 @@ function activate(context) {
 
   // 2. Casewrench
   const casewrench = {
-    camel: () => replaceSelection(toCamel),
-    pascal: () => replaceSelection(toPascal),
-    snake: () => replaceSelection(toSnake),
-    kebab: () => replaceSelection(toKebab),
-    constant: () => replaceSelection(toConstant),
-    title: () => replaceSelection(toTitle),
-    dot: () => replaceSelection(toDot)
+    camel: () => convertCase(toCamel),
+    pascal: () => convertCase(toPascal),
+    snake: () => convertCase(toSnake),
+    kebab: () => convertCase(toKebab),
+    constant: () => convertCase(toConstant),
+    title: () => convertCase(toTitle),
+    dot: () => convertCase(toDot)
   };
 
   context.subscriptions.push(
