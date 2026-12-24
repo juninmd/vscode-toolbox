@@ -34,7 +34,7 @@ Não há atalhos de teclado padrão: o `package.json` não declara `keybindings`
 
 ## Comandos
 
-Os comandos de ordenação e de casing agem na seleção; **sem seleção, eles substituem o arquivo inteiro**. JWT, hash e cor exigem texto selecionado; o campo minado não usa a seleção.
+Os comandos de ordenação agem na seleção; **sem seleção, eles reordenam o arquivo inteiro**. Os de casing convertem cada linha selecionada por si; sem seleção, convertem a palavra sob o cursor. JWT, hash e cor exigem texto selecionado; o campo minado não usa a seleção.
 
 ### Linhas (`sortlines`)
 
@@ -60,7 +60,7 @@ Os comandos de ordenação e de casing agem na seleção; **sem seleção, eles 
 | `toolbox.case.title` | Toolbox: Convert to Title Case | `User Profile` |
 | `toolbox.case.dot` | Toolbox: Convert to dot.case | `user.profile` |
 
-A conversão separa palavras em qualquer caractere que não seja letra ou número (de qualquer idioma: `açãoDoUsuário` vira `ação_do_usuário`) e na transição de minúscula para maiúscula. `hello_world`, `hello-world` e `hello world` chegam ao mesmo resultado.
+A conversão separa palavras em qualquer caractere que não seja letra ou número (de qualquer idioma: `açãoDoUsuário` vira `ação_do_usuário`) na transição de minúscula para maiúscula e no fim de uma sigla (`XMLHttpRequest` vira `xml_http_request`). `hello_world`, `hello-world` e `hello world` chegam ao mesmo resultado.
 
 ### Inspeção e utilidades
 
@@ -91,7 +91,7 @@ file2.log
 file10.log
 ```
 
-Converter um identificador. Com `user profile` selecionado, **Toolbox: Convert to camelCase** produz `userProfile`.
+Converter um identificador. Com `user profile` selecionado, **Toolbox: Convert to camelCase** produz `userProfile`. Com uma lista de nomes selecionada, cada linha vira um nome e a indentação fica como estava.
 
 Decodificar um JWT: selecione o token (o comando usa apenas o texto da seleção) e rode **Toolbox: Decode Selected JWT Token**. A extensão abre um documento novo no formato:
 

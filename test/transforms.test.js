@@ -41,3 +41,19 @@ test('shuffle keeps every line exactly once', () => {
   const out = t.shuffleLines('a\nb\nc\nd', () => 0.3).split('\n').sort();
   assert.deepEqual(out, ['a', 'b', 'c', 'd']);
 });
+
+test('casing converts each line on its own and keeps the layout', () => {
+  assert.equal(t.toCamel('user_name\nuser_email\n'), 'userName\nuserEmail\n');
+  assert.equal(t.toSnake('  userName\r\n\r\n\tuserEmail '), '  user_name\r\n\r\n\tuser_email ');
+});
+
+test('casing never erases text that has no words', () => {
+  for (const input of ['---', '   ', '', '=>']) assert.equal(t.toSnake(input), input);
+});
+
+test('casing keeps acronyms and numbers as words of their own', () => {
+  assert.equal(t.toSnake('XMLHttpRequest'), 'xml_http_request');
+  assert.equal(t.toKebab('parseJSONData'), 'parse-json-data');
+  assert.equal(t.toConstant('item2Name'), 'ITEM2_NAME');
+  assert.equal(t.toSnake('userID'), 'user_id');
+});
