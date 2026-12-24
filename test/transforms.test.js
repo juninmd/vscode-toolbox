@@ -41,3 +41,18 @@ test('shuffle keeps every line exactly once', () => {
   const out = t.shuffleLines('a\nb\nc\nd', () => 0.3).split('\n').sort();
   assert.deepEqual(out, ['a', 'b', 'c', 'd']);
 });
+
+test('colors convert both ways and round-trip', () => {
+  assert.equal(t.convertColor('#3b82f6'), 'rgb(59, 130, 246)');
+  assert.equal(t.convertColor('rgb(59, 130, 246)'), '#3b82f6');
+  assert.equal(t.convertColor('RGB(59 130 246)'), '#3b82f6');
+  assert.equal(t.convertColor('#0AF'), 'rgb(0, 170, 255)');
+  assert.equal(t.convertColor('rgb(0, 0, 0)'), '#000000');
+  assert.equal(t.convertColor('  #fff '), '  rgb(255, 255, 255) ');
+});
+
+test('color conversion refuses what is not a color', () => {
+  for (const input of ['', 'azul', '#12', '#12345', 'rgb(256, 0, 0)', 'rgb(1, 2)', 'rgba(1, 2, 3, 0.5)']) {
+    assert.equal(t.convertColor(input), null, input);
+  }
+});

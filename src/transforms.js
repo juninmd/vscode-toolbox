@@ -51,7 +51,24 @@ const toConstant = (t) => words(t).map((w) => w.toUpperCase()).join('_');
 const toTitle = (t) => words(t).map(capitalize).join(' ');
 const toDot = (t) => words(t).map((w) => w.toLowerCase()).join('.');
 
+const HEX_COLOR = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const RGB_COLOR = /^rgb\(\s*(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})\s*\)$/i;
+
+// HEX -> rgb(r, g, b) and back, keeping the spaces around it; null when the text is not one of the two.
+function convertColor(text) {
+  const color = text.trim();
+  const hex = HEX_COLOR.exec(color)?.[1];
+  if (hex) {
+    const pairs = hex.length === 3 ? [...hex].map((c) => c + c) : hex.match(/../g);
+    return text.replace(color, `rgb(${pairs.map((pair) => parseInt(pair, 16)).join(', ')})`);
+  }
+  const channels = RGB_COLOR.exec(color)?.slice(1).map(Number);
+  if (!channels || channels.some((n) => n > 255)) return null;
+  return text.replace(color, `#${channels.map((n) => n.toString(16).padStart(2, '0')).join('')}`);
+}
+
 module.exports = {
   sortLines, sortLinesInsensitive, sortLinesNatural, sortLinesDescending, uniqueLines, reverseLines, shuffleLines,
   words, toCamel, toPascal, toSnake, toKebab, toConstant, toTitle, toDot,
+  convertColor,
 };

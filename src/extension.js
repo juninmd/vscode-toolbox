@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const {
   sortLines, sortLinesInsensitive, sortLinesNatural, sortLinesDescending, uniqueLines, reverseLines, shuffleLines,
-  toCamel, toPascal, toSnake, toKebab, toConstant, toTitle, toDot,
+  toCamel, toPascal, toSnake, toKebab, toConstant, toTitle, toDot, convertColor,
 } = require('./transforms');
 const { buildMinesweepHtml } = require('./webview');
 
@@ -131,16 +131,13 @@ function activate(context) {
     vscode.commands.registerCommand('toolbox.color.convert', () => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) return;
-      const text = editor.document.getText(editor.selection).trim();
-      if (/^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(text)) {
-        const hex = text.replace('#', '');
-        const r = parseInt(hex.length === 3 ? hex[0]+hex[0] : hex.slice(0, 2), 16);
-        const g = parseInt(hex.length === 3 ? hex[1]+hex[1] : hex.slice(2, 4), 16);
-        const b = parseInt(hex.length === 3 ? hex[2]+hex[2] : hex.slice(4, 6), 16);
-        replaceSelection(() => `rgb(${r}, ${g}, ${b})`);
-      } else {
-        vscode.window.showInformationMessage('Select a HEX color code (e.g. #3b82f6) to convert.');
+      // Each selection converts on its own: one that is not a color stays as it is.
+      const picked = editor.selections.filter((sel) => !sel.isEmpty).map((sel) => editor.document.getText(sel));
+      if (!picked.some(convertColor)) {
+        vscode.window.showInformationMessage('Select a HEX (#3b82f6) or RGB (rgb(59, 130, 246)) color to convert.');
+        return;
       }
+      replaceSelection((text) => convertColor(text) ?? text);
     })
   );
 
