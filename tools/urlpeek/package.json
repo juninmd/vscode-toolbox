@@ -1,0 +1,26 @@
+{
+  "name": "urlpeek",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI and library to inspect URLs, query parameters and security warnings with sensitive values masked by default.",
+  "type": "module",
+  "bin": {
+    "urlpeek": "./src/cli.js"
+  },
+  "exports": {
+    ".": "./src/urlpeek.js"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "url",
+    "query",
+    "cli",
+    "redact",
+    "security"
+  ],
+  "license": "MIT"
+}
