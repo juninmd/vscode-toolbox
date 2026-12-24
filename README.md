@@ -214,4 +214,4 @@ Consulte o README de cada ferramenta para detalhes — por exemplo, `jwtpeek`, `
 
 ## Licença
 
-O `package.json` declara **MIT**, mas o repositório não tem arquivo `LICENSE` na raiz — existe apenas `tools/minesweep/LICENSE`, que cobre aquela ferramenta. Para reutilizar o conjunto, confirme a licença com o mantenedor.
+[MIT](LICENSE).

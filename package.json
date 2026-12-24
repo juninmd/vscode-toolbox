@@ -5,6 +5,10 @@
   "version": "1.0.0",
   "publisher": "juninmd",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/juninmd/vscode-toolbox.git"
+  },
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -103,17 +107,17 @@
         "title": "Toolbox: Play Minesweeper"
       }
     ],
+    "submenus": [
+      {
+        "id": "toolbox.submenu",
+        "label": "🛠️ Developer Toolbox"
+      }
+    ],
     "menus": {
       "editor/context": [
         {
           "submenu": "toolbox.submenu",
           "group": "1_modification"
-        }
-      ],
-      "submenus": [
-        {
-          "id": "toolbox.submenu",
-          "label": "🛠️ Developer Toolbox"
         }
       ],
       "toolbox.submenu": [
