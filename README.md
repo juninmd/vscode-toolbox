@@ -68,7 +68,7 @@ A conversão separa palavras em qualquer caractere que não seja letra ou númer
 |---|---|---|
 | `toolbox.jwt.decode` | Toolbox: Decode Selected JWT Token | Lê header e payload do JWT selecionado e abre um documento JSON com os dois blocos |
 | `toolbox.hash.check` | Toolbox: Calculate Hash (MD5 / SHA256) of Selection | Calcula MD5, SHA-1 e SHA-256 do texto selecionado; o quick pick copia o escolhido |
-| `toolbox.color.convert` | Toolbox: Convert Color (HEX <-> RGB) | Converte um HEX (`#rgb` ou `#rrggbb`) selecionado para `rgb(r, g, b)` |
+| `toolbox.color.convert` | Toolbox: Convert Color (HEX <-> RGB) | Converte HEX (`#rgb` ou `#rrggbb`) para `rgb(r, g, b)` e `rgb(r, g, b)` de volta para HEX. Com várias seleções, cada cor é convertida por si |
 | `toolbox.minesweep.play` | Toolbox: Play Minesweeper | Abre `tools/minesweep/index.html` num painel Webview |
 
 O menu de contexto do editor (**botão direito → 🛠️ Developer Toolbox**) expõe 9 desses 18 comandos, agrupados em ordenação, casing, inspeção, cor e diversão. Os demais ficam só na paleta.
@@ -113,7 +113,7 @@ Hash: selecione o texto, rode o comando e escolha entre **SHA-256**, **MD5** e *
 | [casewrench](tools/casewrench/README.md) | Conversão de casing | Integrada: 7 comandos |
 | [jwtpeek](tools/jwtpeek/README.md) | Decodificação de JWT | Integrada como decodificador; o CLI em `tools/jwtpeek` também verifica assinatura e expiração |
 | [hashcheck](tools/hashcheck/README.md) | Hashes de texto e arquivo | Integrada para texto; o CLI em `tools/hashcheck` tem SHA-512, arquivos e verificação |
-| [colormate](tools/colormate/README.md) | Conversão de cores | Integrada para HEX→RGB; a versão original cobre `rgb()`/`hsl()` e swatches |
+| [colormate](tools/colormate/README.md) | Conversão de cores | Integrada para HEX↔RGB; a versão original cobre `rgb()`/`hsl()` e swatches |
 | [minesweep](tools/minesweep/README.md) | Campo minado | Integrada como painel Webview |
 | [csvpeek](tools/csvpeek/README.md) | Inspeção de CSV (tipos, stats, colunas) | CLI Python em `tools/csvpeek` |
 | [envdiff](tools/envdiff/README.md) | Diff de arquivos `.env` com máscara de segredos | CLI Bun em `tools/envdiff` |
@@ -155,7 +155,7 @@ flowchart TD
   Ext -->|"campo minado"| Webview["WebviewPanel + tools/minesweep/index.html"]
 ```
 
-A extensão é JavaScript puro, ativada em `onStartupFinished`. Os comandos de linha e de casing leem a seleção do editor ativo e substituem o texto por `editor.edit`, percorrendo cada seleção (o que atende múltiplos cursores); as transformações puras ficam em `src/transforms.js` e são cobertas por `node --test`. O hash usa a seleção apenas como entrada e copia o digest; a cor substitui o HEX por `rgb()`; o JWT abre um documento novo com o resultado; o campo minado cria um `WebviewPanel` e carrega o HTML de `tools/minesweep`.
+A extensão é JavaScript puro, ativada em `onStartupFinished`. Os comandos de linha e de casing leem a seleção do editor ativo e substituem o texto por `editor.edit`, percorrendo cada seleção (o que atende múltiplos cursores); as transformações puras ficam em `src/transforms.js` e são cobertas por `node --test`. O hash usa a seleção apenas como entrada e copia o digest; a cor troca HEX por `rgb()` e vice-versa em cada seleção; o JWT abre um documento novo com o resultado; o campo minado cria um `WebviewPanel` e carrega o HTML de `tools/minesweep`.
 
 O `package.json` da raiz é o único manifesto que o VS Code lê. Os `package.json` dentro de `tools/` pertencem às versões originais e não são instalados pela extensão unificada.
 
@@ -175,7 +175,7 @@ O `package.json` da raiz é o único manifesto que o VS Code lê. Os `package.js
 
 - **JWT sem validação.** O comando decodifica e formata header/payload; não verifica assinatura nem checa `exp`/`nbf`. Para isso existe o CLI `tools/jwtpeek`.
 - **Hash só de texto selecionado.** Não há hash de arquivo na extensão; o `tools/hashcheck` faz streaming de arquivos e verifica digests.
-- **Cor em uma direção.** Apesar do título “HEX <-> RGB”, a implementação só reconhece HEX e grava `rgb()`; seleções em `rgb()` ou `hsl()` recebem apenas uma mensagem.
+- **Cor só entre HEX e `rgb()`.** `rgba()`, `hsl()` e HEX com transparência (`#rrggbbaa`) recebem apenas uma mensagem; para esses, use a extensão em `tools/colormate`.
 - **Sem atalhos padrão.** Nenhum `keybindings` é declarado; atribua os seus em Keyboard Shortcuts.
 - **Testes por ferramenta.** `npm test` na raiz cobre as transformações de texto da extensão unificada (`src/transforms.js`, com `node --test`); as suítes das demais ferramentas estão em `tools/*/tests` e rodam com `bun test` ou `pytest`, conforme a ferramenta.
 - **Campo minado depende do arquivo local.** O painel lê `tools/minesweep/index.html` do diretório da extensão e mostra um fallback se o arquivo não existir.
