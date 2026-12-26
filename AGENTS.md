@@ -1,34 +1,35 @@
 # AGENTS.md
 
-Vscode Toolbox: monorepo com 14 ferramentas pequenas. Seis entram na extensão unificada do VS Code (`package.json` + `src/extension.js`, 18 comandos). As demais vivem em `tools/` como CLI, biblioteca ou extensão própria. Cada ferramenta tem seu `AGENTS.md`, README e testes: leia o da ferramenta antes de mexer nela.
+Monorepo com 15 ferramentas pequenas. Seis entram na extensão unificada do VS Code (`package.json` + `src/`, 18 comandos). As outras nove vivem em `tools/` como CLI, biblioteca, serviço ou extensão própria.
 
-## Stack
+Antes de mexer em `tools/<nome>/`, leia o `AGENTS.md` dela: a regra da ferramenta fica lá.
 
-- Raiz: extensão VS Code (`vscode ^1.80.0`), JavaScript, `node --test`.
-- `tools/*`: cada uma escolhe o próprio stack. Há Bun (`bun.lock`), Node, Python com uv (`csvpeek`, `pyproject.toml`, `uv.lock`) e TypeScript.
-
-## Commands
+## Comandos
 
 ```bash
-npm test                          # raiz: node --test "test/*.test.js" (o que o CI roda)
-node --check src/extension.js     # sintaxe da extensão (CI)
-cd tools/<nome> && <comando do seu AGENTS.md / package.json>   # ferramenta
+npm test                          # raiz: node --test "test/*.test.js" (o mesmo do CI)
+node --check src/extension.js     # sintaxe da extensão (o mesmo do CI)
+npx @vscode/vsce package          # gera o VSIX para testar no VS Code
 ```
 
-Não há comando único para todas as ferramentas. Use o `package.json` ou `pyproject.toml` de cada uma.
+A raiz não tem dependências: não há `npm install`. Cada ferramenta usa o próprio stack (Bun, Node ou Python com `uv`); o comando de teste de cada uma está em "Desenvolvimento", no `README.md`.
 
-## Structure
+## Onde fica cada coisa
 
-- `src/extension.js`, `src/transforms.js`: extensão unificada e transformações de texto dela.
-- `test/`: testes da raiz.
-- `tools/<nome>/`: uma ferramenta por pasta (`casewrench`, `colormate`, `csvpeek`, `envdiff`, `envlens`, `hashcheck`, `jsonpeek`, `jwtpeek`, `kv`, `minesweep`, `snapsort`, `sortlines`, `todo-lens`, `whenkit`). Cada uma tem `README.md`, `AGENTS.md` e `tests/`.
-- `docs/readme/`: imagens do README.
-- Lista e comandos de cada ferramenta: tabela em `README.md`.
+- `src/extension.js`: comandos e contato com a API do VS Code.
+- `src/transforms.js`, `src/webview.js`: funções puras, sem `require('vscode')`. É o que `test/` cobre.
+- `package.json` da raiz: comandos, menu e submenu da extensão. Os `package.json` de `tools/` não são lidos por ela.
+- `tools/<nome>/`: uma ferramenta por pasta, com `README.md`, `AGENTS.md` e testes. A lista está no `README.md`.
+- `.github/assets/screenshots/`: telas do README, tiradas da extensão instalada pelo VSIX.
 
-## Conventions
+## Regras
 
-- Antes de mudar uma ferramenta, leia o `AGENTS.md` dela. As regras ficam ali, não aqui.
-- Mudanças na extensão unificada precisam de `npm test` e `node --check src/extension.js` verdes.
+- Lógica de texto nova entra em `src/transforms.js` com teste. `src/extension.js` não tem teste automático: confira no VS Code (F5 ou VSIX).
+- Comando novo exige três lugares: `contributes.commands`, o registro em `src/extension.js` e a tabela do README. Um comando sem registro aparece na paleta e falha.
+- O Webview tem CSP sem script inline. Script do jogo fica em arquivo próprio.
+- Não normalize os arquivos de `tools/envdiff/tests/fixtures/`: UTF-16 e BOM são o teste.
+- Nas ferramentas que mascaram segredo (`envdiff`, `urlpeek`), a máscara é o padrão. Mostrar valor só com opção explícita.
+- O CI roda só os testes da raiz. Mudou algo em `tools/`? Rode os testes daquela pasta.
 - Documentação em pt-BR, como o `README.md`.
 
 <!-- base-actions-main-policy -->
@@ -42,8 +43,3 @@ Não há comando único para todas as ferramentas. Use o `package.json` ou `pypr
 - PRs cujos checks não iniciam por billing/spending limit são mesclados pelo bot central
   `juninmd/base-actions/.github/workflows/auto-merge-billing-blocked.yml`.
   Para impedir o merge automático de um PR, aplique a label `do-not-merge`.
-
-## Gotchas
-
-- O CI (`.github/workflows/ci.yml`) roda só `node --check src/extension.js` e `npm test` da raiz. Os testes em `tools/*/tests` não rodam no CI. Rode-os localmente a cada mudança numa ferramenta.
-- O `tools/envdiff` tem fixtures de encoding (UTF-16 e BOM) em `tests/fixtures/`. Não os normalize ao editar.

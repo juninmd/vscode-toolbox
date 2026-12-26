@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/readme/hero.png" alt="Banner ilustrativo do Developer Toolbox (mockup com dados fictícios)" width="100%">
-
 # Developer Toolbox
 
 **Kit de micro-ferramentas para VS Code, sem sair do editor.**<br/>
@@ -11,9 +9,31 @@ Ordenar linhas, converter casing, decodificar JWT, calcular hash, converter cor 
 [![Validate](https://img.shields.io/github/actions/workflow/status/juninmd/vscode-toolbox/validate.yml?branch=master&style=for-the-badge&label=Validate)](https://github.com/juninmd/vscode-toolbox/actions/workflows/validate.yml)
 [![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.80-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)](#instalação)
 
+<img src=".github/assets/screenshots/home.png" alt="Menu de contexto do VS Code com o submenu Developer Toolbox aberto sobre uma lista de nomes" width="860" />
+
 </div>
 
-O repositório reúne 14 ferramentas. A extensão unificada (`package.json` + `src/extension.js`) integra **6 delas como 18 comandos**; as outras 8 vivem em `tools/` como CLI, biblioteca, extensão ou serviço, com README e testes próprios.
+O repositório reúne 15 ferramentas. A extensão unificada (`package.json` + `src/extension.js`) integra **6 delas como 18 comandos**; as outras 9 vivem em `tools/` como CLI, biblioteca, extensão ou serviço, com README e testes próprios.
+
+## Como é
+
+| | |
+|---|---|
+| <img src=".github/assets/screenshots/palette.png" alt="Paleta de comandos do VS Code filtrada por Toolbox:" /><br/>**Paleta.** Os 18 comandos aparecem ao digitar `Toolbox:`. | <img src=".github/assets/screenshots/camel.png" alt="Quatro nomes de campo convertidos de snake_case para camelCase" /><br/>**Casing.** Uma lista em `snake_case` vira `camelCase`, linha a linha. |
+| <img src=".github/assets/screenshots/jwt.png" alt="Documento novo com o header e o payload de um JWT de exemplo" /><br/>**JWT.** Header e payload do token selecionado, em um documento novo. | <img src=".github/assets/screenshots/hash.png" alt="Lista com SHA-256, MD5 e SHA-1 do texto selecionado" /><br/>**Hash.** Escolha um dos três e ele vai para a área de transferência. |
+
+<details>
+<summary>Mais telas: campo minado e as ferramentas de terminal</summary>
+
+<img src=".github/assets/screenshots/mines.png" alt="Campo minado aberto em uma aba do VS Code" width="720" />
+
+`envdiff`, `csvpeek` e `urlpeek` no terminal, com arquivos de exemplo:
+
+<img src=".github/assets/screenshots/cli.png" alt="Saída do envdiff com valores mascarados, do csvpeek com os tipos das colunas e do urlpeek com o token escondido" width="720" />
+
+</details>
+
+<sub>Telas da extensão instalada pelo VSIX, com dados fictícios.</sub>
 
 ## Instalação
 
@@ -105,7 +125,7 @@ Decodificar um JWT: selecione o token (o comando usa apenas o texto da seleção
 
 Hash: selecione o texto, rode o comando e escolha entre **SHA-256**, **MD5** e **SHA-1** no quick pick. O valor vai para a área de transferência; a extensão avisa se não houver seleção.
 
-## As 14 ferramentas
+## As 15 ferramentas
 
 | Ferramenta | O que é | Estado neste repositório |
 |---|---|---|
@@ -122,9 +142,10 @@ Hash: selecione o texto, rode o comando e escolha entre **SHA-256**, **MD5** e *
 | [kv](tools/kv/README.md) | Armazenamento chave-valor JSON via HTTP | Serviço Bun em `tools/kv` |
 | [snapsort](tools/snapsort/README.md) | Organiza fotos em `YYYY/MM` por data | CLI Python em `tools/snapsort` |
 | [todo-lens](tools/todo-lens/README.md) | Lista `TODO`/`FIXME` do arquivo atual | Extensão VS Code separada |
+| [urlpeek](tools/urlpeek/README.md) | Inspeção de URL e query string, com segredos mascarados | CLI Node em `tools/urlpeek`, sem dependências |
 | [whenkit](tools/whenkit/README.md) | Durações e tempo relativo | Biblioteca TypeScript em `tools/whenkit` |
 
-As oito ferramentas fora da extensão não são carregadas pelo `src/extension.js`; para usá-las, siga o README da pasta correspondente (cada uma tem pré-requisitos próprios — `uv`, `bun`, Chrome ou VS Code).
+As nove ferramentas fora da extensão não são carregadas pelo `src/extension.js`; para usá-las, siga o README da pasta correspondente (cada uma tem pré-requisitos próprios — `uv`, `bun`, Chrome ou VS Code).
 
 ## Como funciona
 
@@ -132,17 +153,17 @@ As oito ferramentas fora da extensão não são carregadas pelo `src/extension.j
 vscode-toolbox/
 ├── package.json          # publisher, comandos, menus e metadados
 ├── src/
-│   ├── extension.js      # ativação, 18 comandos e painel do jogo
-│   └── transforms.js     # transformações puras de linhas e casing (testáveis)
-├── test/
-│   └── transforms.test.js
+│   ├── extension.js      # ativação e os 18 comandos
+│   ├── transforms.js     # transformações puras de linhas e casing (testáveis)
+│   └── webview.js        # HTML do campo minado para o Webview
+├── test/                 # testes da raiz (node --test)
 ├── tools/
 │   ├── minesweep/        # HTML/JS do jogo carregado no Webview
 │   ├── sortlines/        # uma pasta por ferramenta, com README e testes
 │   ├── casewrench/
 │   ├── ...
 │   └── whenkit/
-├── docs/readme/          # imagens ilustrativas deste README
+├── .github/assets/       # telas deste README
 └── .github/workflows/    # ci.yml, validate.yml, security-scan.yml, sast.yml e comments-scan.yml
 ```
 
@@ -158,18 +179,6 @@ flowchart TD
 A extensão é JavaScript puro, ativada em `onStartupFinished`. Os comandos de linha e de casing leem a seleção do editor ativo e substituem o texto por `editor.edit`, percorrendo cada seleção (o que atende múltiplos cursores); as transformações puras ficam em `src/transforms.js` e são cobertas por `node --test`. O hash usa a seleção apenas como entrada e copia o digest; a cor troca HEX por `rgb()` e vice-versa em cada seleção; o JWT abre um documento novo com o resultado; o campo minado cria um `WebviewPanel` e carrega o HTML de `tools/minesweep`.
 
 O `package.json` da raiz é o único manifesto que o VS Code lê. Os `package.json` dentro de `tools/` pertencem às versões originais e não são instalados pela extensão unificada.
-
-## Imagens
-
-> [!NOTE]
-> **Mockups ilustrativos.** As telas abaixo foram geradas em HTML com dados fictícios (Playwright) e não são capturas de uma instalação real.
-
-<p align="center">
-  <img src="docs/readme/palette.png" alt="Command palette — mockup ilustrativo com dados fictícios" width="100%">
-  <br>
-  <sub>Command palette — dados fictícios.</sub>
-</p>
-
 
 ## Limitações
 
@@ -205,6 +214,7 @@ npm test                                                        # raiz: node --t
 (cd tools/minesweep && bun test)                                # jogo minesweep
 (cd tools/sortlines && bun test)                                # extensão sortlines
 (cd tools/todo-lens && bun test)                                # extensão todo-lens
+(cd tools/urlpeek && npm test)                                  # CLI urlpeek
 (cd tools/whenkit && bun install && bun test && bun run build)  # biblioteca whenkit
 (cd tools/csvpeek && uv sync --group dev && uv run ruff check . && uv run pytest -q)  # CLI Python csvpeek
 (cd tools/snapsort && uv sync --group dev && uv run ruff check . && uv run pytest -q) # CLI Python snapsort
@@ -214,4 +224,4 @@ Consulte o README de cada ferramenta para detalhes — por exemplo, `jwtpeek`, `
 
 ## Licença
 
-O `package.json` declara **MIT**, mas o repositório não tem arquivo `LICENSE` na raiz — existe apenas `tools/minesweep/LICENSE`, que cobre aquela ferramenta. Para reutilizar o conjunto, confirme a licença com o mantenedor.
+[MIT](LICENSE).
