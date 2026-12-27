@@ -1,0 +1,12 @@
+# Only the unified extension ships: the other tools have their own packages.
+.github/**
+.gitignore
+AGENTS.md
+docs/**
+test/**
+node_modules/**
+tools/**
+!tools/minesweep/index.html
+!tools/minesweep/game.js
+!tools/minesweep/logic.js
+!tools/minesweep/LICENSE
