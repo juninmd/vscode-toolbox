@@ -86,7 +86,7 @@ A conversão separa palavras em qualquer caractere que não seja letra ou númer
 
 | Comando | Título na paleta | O que faz |
 |---|---|---|
-| `toolbox.jwt.decode` | Toolbox: Decode Selected JWT Token | Lê header e payload do JWT selecionado e abre um documento JSON com os dois blocos |
+| `toolbox.jwt.decode` | Toolbox: Decode Selected JWT Token | Lê header e payload do JWT selecionado e abre um documento JSON com as chaves `header` e `payload` |
 | `toolbox.hash.check` | Toolbox: Calculate Hash (MD5 / SHA256) of Selection | Calcula MD5, SHA-1 e SHA-256 do texto selecionado; o quick pick copia o escolhido |
 | `toolbox.color.convert` | Toolbox: Convert Color (HEX <-> RGB) | Converte HEX (`#rgb` ou `#rrggbb`) para `rgb(r, g, b)` e `rgb(r, g, b)` de volta para HEX. Com várias seleções, cada cor é convertida por si |
 | `toolbox.minesweep.play` | Toolbox: Play Minesweeper | Abre `tools/minesweep/index.html` num painel Webview |
@@ -116,11 +116,10 @@ Converter um identificador. Com `user profile` selecionado, **Toolbox: Convert t
 Decodificar um JWT: selecione o token (o comando usa apenas o texto da seleção) e rode **Toolbox: Decode Selected JWT Token**. A extensão abre um documento novo no formato:
 
 ```json
-// HEADER:
-{ "alg": "HS256", "typ": "JWT" }
-
-// PAYLOAD:
-{ "sub": "42" }
+{
+  "header": { "alg": "HS256", "typ": "JWT" },
+  "payload": { "sub": "42" }
+}
 ```
 
 Hash: selecione o texto, rode o comando e escolha entre **SHA-256**, **MD5** e **SHA-1** no quick pick. O valor vai para a área de transferência; a extensão avisa se não houver seleção.

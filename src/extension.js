@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const {
   sortLines, sortLinesInsensitive, sortLinesNatural, sortLinesDescending, uniqueLines, reverseLines, shuffleLines,
-  toCamel, toPascal, toSnake, toKebab, toConstant, toTitle, toDot, convertColor,
+  toCamel, toPascal, toSnake, toKebab, toConstant, toTitle, toDot, convertColor, decodeJwt,
 } = require('./transforms');
 const { buildMinesweepHtml } = require('./webview');
 
@@ -97,15 +97,12 @@ function activate(context) {
       const editor = vscode.window.activeTextEditor;
       if (!editor) return;
       const text = editor.document.getText(editor.selection).trim();
-      const parts = text.split('.');
-      if (parts.length < 2) {
+      if (text.split('.').length < 2) {
         vscode.window.showErrorMessage('Invalid JWT token (expected dot-separated parts).');
         return;
       }
       try {
-        const header = Buffer.from(parts[0], 'base64').toString('utf8');
-        const payload = Buffer.from(parts[1], 'base64').toString('utf8');
-        const formatted = '// HEADER:\n' + JSON.stringify(JSON.parse(header), null, 2) + '\n\n// PAYLOAD:\n' + JSON.stringify(JSON.parse(payload), null, 2);
+        const formatted = decodeJwt(text);
         vscode.workspace.openTextDocument({ content: formatted, language: 'json' }).then(doc => vscode.window.showTextDocument(doc));
       } catch(e) {
         vscode.window.showErrorMessage('Failed to decode JWT: ' + e.message);
