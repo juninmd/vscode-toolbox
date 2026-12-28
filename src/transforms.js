@@ -75,8 +75,14 @@ function convertColor(text) {
   return text.replace(color, `#${channels.map((n) => n.toString(16).padStart(2, '0')).join('')}`);
 }
 
+// Header and payload of a JWT as one JSON object: comments, or two objects in a row, are errors in a JSON document.
+function decodeJwt(token) {
+  const [header, payload] = token.split('.').slice(0, 2).map((part) => JSON.parse(Buffer.from(part, 'base64').toString('utf8')));
+  return JSON.stringify({ header, payload }, null, 2);
+}
+
 module.exports = {
   sortLines, sortLinesInsensitive, sortLinesNatural, sortLinesDescending, uniqueLines, reverseLines, shuffleLines,
   words, toCamel, toPascal, toSnake, toKebab, toConstant, toTitle, toDot,
-  convertColor,
+  convertColor, decodeJwt,
 };

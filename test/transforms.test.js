@@ -72,3 +72,12 @@ test('color conversion refuses what is not a color', () => {
     assert.equal(t.convertColor(input), null, input);
   }
 });
+
+test('a decoded JWT is one valid JSON document, accents and base64url included', () => {
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const payload = { sub: '42', name: 'João Ñandú ÿÿ>>??', exp: 1767225600 };
+  const text = t.decodeJwt(`${part(header)}.${part(payload)}.assinatura`);
+  assert.deepEqual(JSON.parse(text), { header, payload });
+  assert.throws(() => t.decodeJwt('abc.def'), SyntaxError);
+});
